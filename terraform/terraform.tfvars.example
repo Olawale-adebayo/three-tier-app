@@ -1,0 +1,25 @@
+# Copy to terraform.tfvars and edit:  cp terraform.tfvars.example terraform.tfvars
+aws_region  = "us-east-1"
+project     = "tta"
+environment = "dev"
+
+# Containers (CI overwrites the tags with the git SHA)
+frontend_image_tag     = "latest"
+backend_image_tag      = "latest"
+frontend_desired_count = 2
+backend_desired_count  = 2
+
+# Database
+db_instance_class      = "db.t4g.micro"
+db_multi_az            = false
+db_deletion_protection = false
+
+# Alarms go here (AWS sends a confirmation email you must click)
+alarm_email = "you@example.com"
+
+# Optional: HTTPS
+# certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/xxxx"
+
+# Optional: GitHub Actions deploys via OIDC (no long-lived AWS keys)
+# github_repository           = "your-user/three-tier-app"
+# create_github_oidc_provider = true

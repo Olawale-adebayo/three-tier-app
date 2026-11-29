@@ -1,0 +1,41 @@
+# Rendered at container start by the official nginx image (envsubst on
+# /etc/nginx/templates/*.template). ${BACKEND_HOST}, ${BACKEND_PORT} and
+# ${NGINX_RESOLVER} come from environment variables.
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Security headers
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Health check for the ALB target group
+    location = /healthz {
+        access_log off;
+        return 200 "ok\n";
+    }
+
+    # Proxy API calls to the application tier. Using a variable + resolver
+    # means Nginx still starts if the backend is not resolvable yet.
+    # (On AWS the ALB routes /api/* straight to the backend, so this is
+    # mainly used by docker-compose.)
+    resolver ${NGINX_RESOLVER} valid=10s;
+    set $backend http://${BACKEND_HOST}:${BACKEND_PORT};
+
+    location /api/ {
+        proxy_pass $backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Access logs -> stdout -> CloudWatch Logs (via the awslogs driver)
+    access_log /dev/stdout;
+}

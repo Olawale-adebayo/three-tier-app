@@ -1,0 +1,51 @@
+# Local three-tier stack: web (Nginx) -> api (Node.js) -> db (MySQL)
+# Each tier sits on its own network so the web tier cannot reach the DB directly.
+services:
+  db:
+    image: mysql:8.0
+    container_name: tta-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-app}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-rootpass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    image: tta-backend:local
+    container_name: tta-backend
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_USER: app
+      DB_PASSWORD: ${MYSQL_PASSWORD:-app}
+      DB_NAME: appdb
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [app, data]
+
+  frontend:
+    build: ./frontend
+    image: tta-frontend:local
+    container_name: tta-frontend
+    ports:
+      - "8080:80"
+    depends_on: [backend]
+    networks: [app]
+
+networks:
+  app:
+  data:
+
+volumes:
+  db-data:

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three-Tier Task App</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="card">
+    <header>
+      <h1>Task Board</h1>
+      <span id="health" class="badge">checking…</span>
+    </header>
+    <p class="sub">Presentation tier (Nginx) → Application tier (Node.js API) → Data tier (MySQL)</p>
+
+    <form id="task-form">
+      <input id="title" type="text" placeholder="What needs doing?" maxlength="255" required />
+      <button type="submit">Add</button>
+    </form>
+
+    <ul id="tasks"></ul>
+    <p id="error" class="error" hidden></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

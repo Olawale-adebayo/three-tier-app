@@ -1,0 +1,3 @@
+# Copy to backend.hcl and set the bucket name printed by terraform/bootstrap
+bucket = "tta-tfstate-123456789012"
+region = "us-east-1"
