@@ -154,7 +154,7 @@ resource "aws_iam_role" "github_deploy" {
       Condition = {
         StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
         # Only the main branch of this one repository may deploy
-        StringLike = { "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/main" }
+        StringLike = { "token.actions.githubusercontent.com:sub" = ["repo:${var.github_repository}:ref:refs/heads/main", "repo:${split("/", var.github_repository)[0]}@*/${split("/", var.github_repository)[1]}@*:ref:refs/heads/main"] }
       }
     }]
   })
