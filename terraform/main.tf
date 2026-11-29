@@ -94,16 +94,16 @@ module "ecs" {
 
 # ---------- Observability: CloudWatch alarms, dashboard, SNS ----------
 module "monitoring" {
-  source                  = "./modules/monitoring"
-  name                    = local.name
-  aws_region              = var.aws_region
-  alarm_email             = var.alarm_email
-  alb_arn_suffix          = module.alb.alb_arn_suffix
-  frontend_tg_arn_suffix  = module.alb.frontend_tg_arn_suffix
-  backend_tg_arn_suffix   = module.alb.backend_tg_arn_suffix
-  cluster_name            = module.ecs.cluster_name
-  frontend_service_name   = module.ecs.frontend_service_name
-  backend_service_name    = module.ecs.backend_service_name
-  backend_log_group_name  = module.ecs.backend_log_group_name
-  db_instance_id          = module.database.instance_id
+  source                 = "./modules/monitoring"
+  name                   = local.name
+  aws_region             = var.aws_region
+  alarm_email            = var.alarm_email
+  alb_arn_suffix         = module.alb.alb_arn_suffix
+  frontend_tg_arn_suffix = module.alb.frontend_tg_arn_suffix
+  backend_tg_arn_suffix  = module.alb.backend_tg_arn_suffix
+  cluster_name           = module.ecs.cluster_name
+  frontend_service_name  = module.ecs.frontend_service_name
+  backend_service_name   = module.ecs.backend_service_name
+  backend_log_group_name = module.ecs.backend_log_group_name
+  db_instance_id         = module.database.instance_id
 }

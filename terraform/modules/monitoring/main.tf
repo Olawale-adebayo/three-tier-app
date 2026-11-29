@@ -194,13 +194,13 @@ resource "aws_cloudwatch_dashboard" "this" {
   dashboard_body = jsonencode({
     widgets = [
       {
-        type = "text", x = 0, y = 0, width = 24, height = 1
+        type       = "text", x = 0, y = 0, width = 24, height = 1
         properties = { markdown = "## ${var.name} · Web tier (ALB) → App tier (ECS) → Data tier (RDS)" }
       },
       {
         type = "metric", x = 0, y = 1, width = 8, height = 6
         properties = {
-          title  = "ALB requests & errors", region = var.aws_region, stat = "Sum", period = 60
+          title = "ALB requests & errors", region = var.aws_region, stat = "Sum", period = 60
           metrics = [
             ["AWS/ApplicationELB", "RequestCount", "LoadBalancer", var.alb_arn_suffix],
             [".", "HTTPCode_Target_4XX_Count", ".", "."],
@@ -211,7 +211,7 @@ resource "aws_cloudwatch_dashboard" "this" {
       {
         type = "metric", x = 8, y = 1, width = 8, height = 6
         properties = {
-          title  = "API latency (p50 / p95)", region = var.aws_region, period = 60
+          title = "API latency (p50 / p95)", region = var.aws_region, period = 60
           metrics = [
             ["AWS/ApplicationELB", "TargetResponseTime", "LoadBalancer", var.alb_arn_suffix, "TargetGroup", var.backend_tg_arn_suffix, { stat = "p50" }],
             ["...", { stat = "p95" }],
@@ -221,7 +221,7 @@ resource "aws_cloudwatch_dashboard" "this" {
       {
         type = "metric", x = 16, y = 1, width = 8, height = 6
         properties = {
-          title  = "Healthy targets", region = var.aws_region, stat = "Minimum", period = 60
+          title = "Healthy targets", region = var.aws_region, stat = "Minimum", period = 60
           metrics = [
             ["AWS/ApplicationELB", "HealthyHostCount", "LoadBalancer", var.alb_arn_suffix, "TargetGroup", var.frontend_tg_arn_suffix, { label = "frontend" }],
             ["AWS/ApplicationELB", "HealthyHostCount", "LoadBalancer", var.alb_arn_suffix, "TargetGroup", var.backend_tg_arn_suffix, { label = "backend" }],
@@ -231,7 +231,7 @@ resource "aws_cloudwatch_dashboard" "this" {
       {
         type = "metric", x = 0, y = 7, width = 8, height = 6
         properties = {
-          title  = "ECS CPU %", region = var.aws_region, stat = "Average", period = 60
+          title = "ECS CPU %", region = var.aws_region, stat = "Average", period = 60
           metrics = [
             ["AWS/ECS", "CPUUtilization", "ClusterName", var.cluster_name, "ServiceName", var.frontend_service_name, { label = "frontend" }],
             ["AWS/ECS", "CPUUtilization", "ClusterName", var.cluster_name, "ServiceName", var.backend_service_name, { label = "backend" }],
@@ -241,7 +241,7 @@ resource "aws_cloudwatch_dashboard" "this" {
       {
         type = "metric", x = 8, y = 7, width = 8, height = 6
         properties = {
-          title  = "ECS memory %", region = var.aws_region, stat = "Average", period = 60
+          title = "ECS memory %", region = var.aws_region, stat = "Average", period = 60
           metrics = [
             ["AWS/ECS", "MemoryUtilization", "ClusterName", var.cluster_name, "ServiceName", var.frontend_service_name, { label = "frontend" }],
             ["AWS/ECS", "MemoryUtilization", "ClusterName", var.cluster_name, "ServiceName", var.backend_service_name, { label = "backend" }],
@@ -251,29 +251,29 @@ resource "aws_cloudwatch_dashboard" "this" {
       {
         type = "metric", x = 16, y = 7, width = 8, height = 6
         properties = {
-          title  = "Backend error log lines", region = var.aws_region, stat = "Sum", period = 60
+          title   = "Backend error log lines", region = var.aws_region, stat = "Sum", period = 60
           metrics = [["${var.name}/app", "BackendErrorCount"]]
         }
       },
       {
         type = "metric", x = 0, y = 13, width = 8, height = 6
         properties = {
-          title  = "RDS CPU %", region = var.aws_region, stat = "Average", period = 60
+          title   = "RDS CPU %", region = var.aws_region, stat = "Average", period = 60
           metrics = [["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", var.db_instance_id]]
         }
       },
       {
         type = "metric", x = 8, y = 13, width = 8, height = 6
         properties = {
-          title  = "RDS connections", region = var.aws_region, stat = "Maximum", period = 60
+          title   = "RDS connections", region = var.aws_region, stat = "Maximum", period = 60
           metrics = [["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", var.db_instance_id]]
         }
       },
       {
         type = "log", x = 16, y = 13, width = 8, height = 6
         properties = {
-          title  = "Recent backend errors", region = var.aws_region, view = "table"
-          query  = "SOURCE '${var.backend_log_group_name}' | fields @timestamp, message, error, path | filter level = 'error' | sort @timestamp desc | limit 20"
+          title = "Recent backend errors", region = var.aws_region, view = "table"
+          query = "SOURCE '${var.backend_log_group_name}' | fields @timestamp, message, error, path | filter level = 'error' | sort @timestamp desc | limit 20"
         }
       },
     ]
