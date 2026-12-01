@@ -34,6 +34,12 @@ function createApp(repo) {
     try { res.json(await repo.list()); } catch (e) { next(e); }
   });
 
+  // LAB: search tasks by title
+  app.get('/api/tasks/search', async (req, res, next) => {
+    const q = String(req.query.q || '');
+    try { res.json(await repo.search(q)); } catch (e) { next(e); }
+  });
+
   app.post('/api/tasks', async (req, res, next) => {
     const title = (req.body && req.body.title || '').trim();
     if (!title) return res.status(400).json({ error: 'title is required' });
@@ -91,6 +97,13 @@ function mysqlRepo(pool) {
     remove: async (id) => {
       const [result] = await pool.query('DELETE FROM tasks WHERE id = ?', [id]);
       return result.affectedRows > 0;
+    },
+    // VULNERABLE (lab only): user input glued into the SQL string
+    search: async (q) => {
+      const [rows] = await pool.query(
+        `SELECT id, title, done FROM tasks WHERE title LIKE '%${q}%'`
+      );
+      return rows;
     },
   };
 }
