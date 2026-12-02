@@ -37,6 +37,7 @@ function createApp(repo) {
   // LAB: search tasks by title
   app.get('/api/tasks/search', async (req, res, next) => {
     const q = String(req.query.q || '');
+    if (q.length > 100) return res.status(400).json({ error: 'search too long' });
     try { res.json(await repo.search(q)); } catch (e) { next(e); }
   });
 
@@ -98,10 +99,11 @@ function mysqlRepo(pool) {
       const [result] = await pool.query('DELETE FROM tasks WHERE id = ?', [id]);
       return result.affectedRows > 0;
     },
-    // VULNERABLE (lab only): user input glued into the SQL string
+    // FIXED: parameterized query - the input is sent separately as data
     search: async (q) => {
       const [rows] = await pool.query(
-        `SELECT id, title, done FROM tasks WHERE title LIKE '%${q}%'`
+        'SELECT id, title, done FROM tasks WHERE title LIKE ?',
+        [`%${q}%`]
       );
       return rows;
     },
