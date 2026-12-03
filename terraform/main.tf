@@ -107,3 +107,11 @@ module "monitoring" {
   backend_log_group_name = module.ecs.backend_log_group_name
   db_instance_id         = module.database.instance_id
 }
+
+# ---------- Edge protection: AWS WAF on the ALB ----------
+module "waf" {
+  source             = "./modules/waf"
+  name               = local.name
+  alb_arn            = module.alb.alb_arn
+  log_retention_days = var.log_retention_days
+}

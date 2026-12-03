@@ -113,3 +113,4 @@ output "frontend_target_group_arn" { value = aws_lb_target_group.frontend.arn }
 output "backend_target_group_arn" { value = aws_lb_target_group.backend.arn }
 output "frontend_tg_arn_suffix" { value = aws_lb_target_group.frontend.arn_suffix }
 output "backend_tg_arn_suffix" { value = aws_lb_target_group.backend.arn_suffix }
+output "alb_arn" { value = aws_lb.this.arn }

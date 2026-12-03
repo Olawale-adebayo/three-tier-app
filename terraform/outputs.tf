@@ -48,3 +48,4 @@ output "github_deploy_role_arn" {
   description = "Put this in the GitHub secret AWS_DEPLOY_ROLE_ARN"
   value       = module.iam.github_deploy_role_arn
 }
+output "waf_log_group" { value = module.waf.log_group_name }
