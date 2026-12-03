@@ -13,6 +13,7 @@ function memoryRepo() {
     create: async (title) => { const t = { id: nextId++, title, done: false }; tasks.push(t); return t; },
     toggle: async (id) => { const t = tasks.find((x) => x.id === id); if (!t) return null; t.done = !t.done; return t; },
     remove: async (id) => { const n = tasks.length; tasks = tasks.filter((x) => x.id !== id); return tasks.length < n; },
+    search: async (q) => tasks.filter((t) => t.title.toLowerCase().includes(q.toLowerCase())),
   };
 }
 
@@ -50,5 +51,21 @@ test('rejects empty title', () => withServer(async (base) => {
   const res = await fetch(`${base}/api/tasks`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: '  ' }),
   });
+  assert.strictEqual(res.status, 400);
+}));
+
+test('search finds matching tasks', () => withServer(async (base) => {
+  await fetch(`${base}/api/tasks`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title: 'Run terraform plan' }),
+  });
+  const res = await fetch(`${base}/api/tasks/search?q=terraform`);
+  assert.strictEqual(res.status, 200);
+  const results = await res.json();
+  assert.strictEqual(results.length, 1);
+}));
+
+test('search rejects overly long input', () => withServer(async (base) => {
+  const res = await fetch(`${base}/api/tasks/search?q=${'a'.repeat(101)}`);
   assert.strictEqual(res.status, 400);
 }));
