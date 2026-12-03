@@ -127,3 +127,37 @@ output "vpc_id" { value = aws_vpc.this.id }
 output "public_subnet_ids" { value = aws_subnet.public[*].id }
 output "app_subnet_ids" { value = aws_subnet.app[*].id }
 output "db_subnet_ids" { value = aws_subnet.db[*].id }
+
+# ---------- NACL for the data tier (stateless, subnet level) ----------
+resource "aws_network_acl" "db" {
+  vpc_id     = aws_vpc.this.id
+  subnet_ids = aws_subnet.db[*].id
+  tags       = { Name = "${var.name}-db-nacl" }
+}
+
+# Inbound: MySQL only, only from the app subnets
+resource "aws_network_acl_rule" "db_in_mysql" {
+  count          = local.az_count
+  network_acl_id = aws_network_acl.db.id
+  rule_number    = 100 + count.index
+  egress         = false
+  protocol       = "tcp"
+  rule_action    = "allow"
+  cidr_block     = aws_subnet.app[count.index].cidr_block
+  from_port      = 3306
+  to_port        = 3306
+}
+
+# Outbound: replies go back to the app subnets on ephemeral ports.
+# NACLs are stateless, so return traffic needs its own rule.
+resource "aws_network_acl_rule" "db_out_replies" {
+  count          = local.az_count
+  network_acl_id = aws_network_acl.db.id
+  rule_number    = 100 + count.index
+  egress         = true
+  protocol       = "tcp"
+  rule_action    = "allow"
+  cidr_block     = aws_subnet.app[count.index].cidr_block
+  from_port      = 1024
+  to_port        = 65535
+}
