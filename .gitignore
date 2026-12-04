@@ -9,3 +9,4 @@ terraform.tfvars
 backend.hcl
 crash.log
 zap/
+zap/
