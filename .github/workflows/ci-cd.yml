@@ -46,9 +46,87 @@ jobs:
       - run: docker build -t tta-backend:ci ./backend
       - run: docker build -t tta-frontend:ci ./frontend
 
+  dependency-scan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm audit --audit-level=high
+
+  sast:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config p/javascript --config p/owasp-top-ten --error
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  iac-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker run --rm -v "$PWD:/repo" aquasec/trivy:latest config \
+            --exit-code 1 --severity HIGH,CRITICAL \
+            --ignorefile /repo/.trivyignore /repo/terraform
+
+  image-scan:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t tta-${{ matrix.service }}:ci ./${{ matrix.service }}
+      - run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --exit-code 1 \
+            --severity HIGH,CRITICAL --ignore-unfixed tta-${{ matrix.service }}:ci
+
+  dast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: Wait for the stack to be healthy
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8080/api/health && break
+            sleep 5
+          done
+      - run: mkdir -p zap && chmod 777 zap
+      - name: OWASP ZAP baseline scan
+        run: |
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+            -t http://localhost:8080 -r zap-report.html -I
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-report
+          path: zap/zap-report.html
+      - if: always()
+        run: docker compose down -v
+
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, terraform, docker-build]
+    needs: [test, terraform, docker-build, dependency-scan, sast, secrets-scan, iac-scan, image-scan, dast]
     runs-on: ubuntu-latest
     strategy:
       matrix:

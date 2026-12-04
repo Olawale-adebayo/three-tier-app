@@ -1,0 +1,2 @@
+# Trivy findings we accept on purpose. Always give a reason.
+# Run the Trivy config scan locally (Step 6.4), then add the IDs it prints here.
